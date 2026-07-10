@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pondok Senaru - Penitipan Barang Tamu (Rinjani Trekking)</title>
+    <style>
+        :root {
+            --primary-color: #003580;
+            --bg-body: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --whatsapp-color: #25d366;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body { 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Tetap Di Atas */
+        .app-header {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        .app-header h1 {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            font-weight: 800;
+        }
+
+        .app-header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Grid Terbagi Dua untuk Laptop */
+        .main-container {
+            display: grid;
+            grid-template-columns: 450px 1fr;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* Kolom Kiri: Form Input */
+        .left-column {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* Kolom Kanan: Daftar Barang Scrollable */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .form-title, .list-title-box {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--bg-body);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Form Styling */
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            font-size: 0.95rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: #f8fafc;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            background: #fff;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(0, 53, 128, 0.15);
+        }
+
+        /* Preview Foto Form */
+        .photo-preview-container {
+            margin-top: 8px;
+            display: none;
+            text-align: center;
+        }
+        .photo-preview-container img {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 10px;
+            border: 1px dashed var(--border-color);
+            object-fit: cover;
+        }
+
+        /* Notifikasi Kode Unik Besar */
+        .code-display {
+            background: #fffbeb;
+            border: 2px dashed var(--warning-color);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 16px;
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .code-number {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #b45309;
+            letter-spacing: 2px;
+        }
+
+        /* Kontainer List dengan internal scroll */
+        .baggage-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        /* Kartu Titipan Barang */
+        .bag-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-left: 6px solid var(--warning-color);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgb(0 0 0 / 0.02);
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .bag-card.is-returned {
+            border-left-color: var(--success-color);
+            background: #f8fafc;
+        }
+
+        /* Thumbnail Foto Barang di List */
+        .bag-thumb-container {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+        .bag-thumb-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .bag-thumb-container span {
+            font-size: 1.5rem;
+        }
+
+        .bag-info h3 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .status-stored { background: #ffedd5; color: #9a3412; }
+        .status-returned { background: #dcfce7; color: #166534; }
+
+        .bag-details {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .bag-details strong { color: var(--text-main); }
+
+        .bag-right-side {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 100%;
+            gap: 8px;
+        }
+
+        .bag-code-badge {
+            background: #fff1f2;
+            color: var(--danger-color);
+            border: 1px solid #ffe4e6;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 1.25rem;
+            font-weight: 900;
+        }
+
+        .is-returned .bag-code-badge {
+            background: #f0fdf4;
+            color: var(--success-color);
+            border-color: #dcfce7;
+        }
+
+        .btn-action {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .btn-action:hover { background: #bbf7d0; }
+        
+        .btn-wa {
+            background: #e8fbed;
+            color: #128c7e;
+            border: 1px solid #c7f5d4;
+            margin-top: 2px;
+        }
+        .btn-wa:hover { background: #c7f5d4; }
+
+        .btn-delete {
+            background: #f1f5f9;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+        .btn-delete:hover { background: #fee2e2; color: var(--danger-color); }
+
+        .loading-text { font-size: 0.85rem; color: var(--primary-color); }
+
+        /* Modal Popup Pop-up Image */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            padding-top: 50px;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+        }
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 80vh;
+            border-radius: 12px;
+            object-fit: contain;
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* RESPONSIVE LAYOUT */
+        @media (max-width: 900px) {
+            body { height: auto; overflow: auto; padding: 10px; }
+            .main-container { grid-template-columns: 1fr; height: auto; }
+            .left-column { height: auto; overflow: visible; }
+            .bag-card { grid-template-columns: 1fr; text-align: center; }
+            .bag-thumb-container { margin: 0 auto; width: 120px; height: 120px; }
+            .bag-right-side { flex-direction: column; align-items: center; width: 100%; border-top: 1px dashed var(--border-color); padding-top: 10px; gap: 10px; }
+            .bag-code-badge { width: 100%; text-align: center; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-header">
+    <h1>⛰️ Pondok Senaru Luggage System</h1>
+    <p>Sistem Pengodean & Manajemen Penitipan Barang Tamu Rinjani</p>
+</div>
+
+<div class="main-container">
+    
+    <div class="left-column">
+        <div class="form-title">📝 Input Penitipan Baru</div>
+        
+        <div class="code-display" id="codeDisplayBox">
+            <div class="code-number" id="txtGeneratedCode">---</div>
+            <div style="font-size: 0.8rem; font-weight: bold; color: #b45309; margin-top: 4px;">
+                ⚠️ Tulis kode ini di label & ikat ke kelompok barang!
+            </div>
+        </div>
+
+        <form id="baggageForm" onsubmit="saveBaggage(event)">
+            <div class="form-group">
+                <label>Nama Tamu / Ketua Grup</label>
+                <input type="text" id="guestName" class="form-control" placeholder="Contoh: John Doe" required>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>No. Kamar Asal</label>
+                    <input type="text" id="roomNum" class="form-control" placeholder="Contoh: 03" required>
+                </div>
+                <div class="form-group">
+                    <label>Jumlah Barang (Koli)</label>
+                    <input type="number" id="bagQty" class="form-control" value="1" min="1" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Estimasi Kembali Tanggal</label>
+                <input type="date" id="returnDate" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label>Foto Barang Kelompok</label>
+                <input type="file" id="bagPhoto" class="form-control" accept="image/*" capture="environment" onchange="previewImage(this)">
+                <div class="photo-preview-container" id="photoPreviewContainer">
+                    <img id="imgPreview" src="" alt="Preview Foto">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Deskripsi Kelompok Barang (Ciri Fisik)</label>
+                <textarea id="bagDesc" class="form-control" rows="3" placeholder="Contoh: 2 Ransel Eiger hitam + 1 Kantong Plastik merah" required></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit">💾 Simpan & Ambil Kode Label</button>
+        </form>
+    </div>
+
+    <div class="right-column">
+        <div class="list-title-box">
+            <span>📦 Real-Time Kondisi Gudang Saat Ini</span>
+            <span id="loadingText" class="loading-text" style="display:none;">⏳ Sinkronisasi...</span>
+        </div>
+        
+        <div class="baggage-scroll-area" id="baggageContainer">
+            </div>
+    </div>
+
+</div>
+
+<div id="photoModal" class="modal" onclick="closeModal()">
+    <span class="close-modal" onclick="closeModal()">&times;</span>
+    <img class="modal-content" id="modalImg">
+</div>
+
+<script>
+    const BASE_DB_URL = "https://kalender-8a7b2-default-rtdb.firebaseio.com/";
+    let currentBase64Image = ""; 
+
+    window.onload = function() {
+        const besok = new Date();
+        besok.setDate(besok.getDate() + 1);
+        document.getElementById('returnDate').value = besok.toISOString().split('T')[0];
+        loadBaggageData();
+    };
+
+    function previewImage(input) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.src = e.target.result;
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 600; 
+                    const scaleSize = MAX_WIDTH / img.width;
+                    canvas.width = MAX_WIDTH;
+                    canvas.height = img.height * scaleSize;
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    currentBase64Image = canvas.toDataURL('image/jpeg', 0.7);
+                    
+                    document.getElementById('imgPreview').src = currentBase64Image;
+                    document.getElementById('photoPreviewContainer').style.display = 'block';
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function viewLargeImage(base64Src) {
+        if(!base64Src) return;
+        document.getElementById('modalImg').src = base64Src;
+        document.getElementById('photoModal').style.display = "block";
+    }
+
+    function closeModal() {
+        document.getElementById('photoModal').style.display = "none";
+    }
+
+    function generateUniqueCode(counter) {
+        const skrg = new Date();
+        const yy = String(skrg.getFullYear()).slice(-2);
+        const mm = String(skrg.getMonth() + 1).padStart(2, '0');
+        const dd = String(skrg.getDate()).padStart(2, '0');
+        const nomorUrut = String(counter).padStart(2, '0');
+        return `PS-${yy}${mm}${dd}-${nomorUrut}`;
+    }
+
+    function loadBaggageData() {
+        document.getElementById('loadingText').style.display = 'inline';
+        fetch(`${BASE_DB_URL}luggage.json`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('loadingText').style.display = 'none';
+            renderBaggageList(data || {});
+        })
+        .catch(err => {
+            console.error(err);
+            document.getElementById('loadingText').style.display = 'none';
+        });
+    }
+
+    // FUNGSI BARU: Kirim Rincian via WhatsApp Web / App
+    function sendWhatsApp(guestName, code, roomNum, bagQty, returnDate, bagDesc) {
+        const nomorTamu = prompt("Masukkan nomor WhatsApp tamu (Gunakan kode negara, contoh: 628123456789 atau 447123456):", "628");
+        
+        if (nomorTamu === null || nomorTamu.trim() === "") return;
+
+        // Menyusun format pesan teks rapi (mendukung huruf tebal ala WhatsApp)
+        const teksPesan = `*PONDOK SENARU LUGGAGE STORAGE* ⛰️%0A` +
+                          `-------------------------------------------%0A` +
+                          `Halo Kak *${guestName}*, berikut adalah rincian tanda terima penyimpanan bagasi Anda sebelum pendakian:%0A%0A` +
+                          `📌 *KODE LABEL : ${code}*%0A` +
+                          `🚪 Kamar Asal : Room ${roomNum}%0A` +
+                          `📦 Jumlah Barang : ${bagQty} Koli/Ikat%0A` +
+                          `📅 Estimasi Kembali : ${returnDate}%0A` +
+                          `🎒 Ciri Fisik Barang : ${bagDesc}%0A%0A` +
+                          `⚠️ *PENTING:* Mohon simpan pesan ini. Tunjukkan kode *${code}* di atas kepada petugas resepsionis saat Anda mengambil barang kembali. Terima kasih dan semoga pendakian Rinjani Anda menyenangkan! 🙏✨`;
+
+        const waUrl = `https://api.whatsapp.com/send?phone=${nomorTamu.replace(/[^0-9]/g, '')}&text=${teksPesan}`;
+        window.open(waUrl, '_blank');
+    }
+
+    function renderBaggageList(data) {
+        const container = document.getElementById('baggageContainer');
+        container.innerHTML = '';
+
+        const listBarang = [];
+        for (const id in data) {
+            listBarang.push({ id, ...data[id] });
+        }
+        
+        listBarang.sort((a, b) => a.isReturned - b.isReturned || b.timestamp - a.timestamp);
+
+        if (listBarang.length === 0) {
+            container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:40px; font-style:italic;">Gudang kosong. Belum ada barang titipan terdaftar.</div>';
+            return;
+        }
+
+        listBarang.forEach(item => {
+            const classReturned = item.isReturned ? 'is-returned' : '';
+            const statusLabel = item.isReturned ? '<span class="status-badge status-returned">Sudah Diambil ✓</span>' : '<span class="status-badge status-stored">Di Gudang 📦</span>';
+            
+            let actionButton = '';
+            let waButton = '';
+
+            // Tombol WA dibersihkan karakter kutipnya agar tidak merusak HTML parameter
+            const safeName = item.guestName.replace(/['"]/g, '');
+            const safeDesc = item.bagDesc.replace(/['"]/g, '');
+
+            if (!item.isReturned) {
+                actionButton = `<button class="btn-action" onclick="markAsReturned('${item.id}')">🔄 Konfirmasi Serah Terima</button>`;
+                waButton = `<button class="btn-action btn-wa" onclick="sendWhatsApp('${safeName}', '${item.code}', '${item.roomNum}', '${item.bagQty}', '${item.returnDate}', '${safeDesc}')">💬 Kirim ke WhatsApp</button>`;
+            } else {
+                actionButton = `<button class="btn-action btn-delete" onclick="deleteRecord('${item.id}')">🗑️ Hapus Log</button>`;
+            }
+
+            let photoHtml = `<div class="bag-thumb-container"><span>📷</span></div>`;
+            if (item.photo) {
+                photoHtml = `
+                    <div class="bag-thumb-container" onclick="viewLargeImage('${item.photo}')" title="Klik untuk perbesar">
+                        <img src="${item.photo}" alt="Foto Barang">
+                    </div>
+                `;
+            }
+
+            container.innerHTML += `
+                <div class="bag-card ${classReturned}">
+                    ${photoHtml}
+                    <div class="bag-info">
+                        ${statusLabel}
+                        <h3>👤 ${item.guestName}</h3>
+                        <div class="bag-details">
+                            Kamar Asal: <strong>Kamar ${item.roomNum}</strong> | Total: <strong>${item.bagQty} Koli/Ikat</strong><br>
+                            Estimasi Kembali: <strong>${item.returnDate}</strong><br>
+                            Fisik: <span style="color:var(--text-main); font-weight:600;">${item.bagDesc}</span>
+                        </div>
+                    </div>
+                    <div class="bag-right-side">
+                        <div class="bag-code-badge">${item.code}</div>
+                        ${actionButton}
+                        ${waButton}
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function saveBaggage(e) {
+        e.preventDefault();
+
+        const guestName = document.getElementById('guestName').value;
+        const roomNum = document.getElementById('roomNum').value;
+        const bagQty = document.getElementById('bagQty').value;
+        const returnDate = document.getElementById('returnDate').value;
+        const bagDesc = document.getElementById('bagDesc').value;
+
+        document.getElementById('loadingText').style.display = 'inline';
+
+        fetch(`${BASE_DB_URL}luggage.json`)
+        .then(res => res.json())
+        .then(data => {
+            const totalHariIni = data ? Object.keys(data).length + 1 : 1;
+            const uniqueCode = generateUniqueCode(totalHariIni);
+
+            const payload = {
+                code: uniqueCode,
+                guestName: guestName,
+                roomNum: roomNum,
+                bagQty: bagQty,
+                returnDate: returnDate,
+                bagDesc: bagDesc,
+                photo: currentBase64Image, 
+                isReturned: false,
+                timestamp: Date.now()
+            };
+
+            return fetch(`${BASE_DB_URL}luggage.json`, {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            }).then(() => uniqueCode);
+        })
+        .then((code) => {
+            document.getElementById('txtGeneratedCode').innerText = code;
+            document.getElementById('codeDisplayBox').style.display = 'block';
+            
+            document.getElementById('guestName').value = '';
+            document.getElementById('roomNum').value = '';
+            document.getElementById('bagQty').value = '1';
+            document.getElementById('bagDesc').value = '';
+            document.getElementById('bagPhoto').value = '';
+            document.getElementById('photoPreviewContainer').style.display = 'none';
+            currentBase64Image = ""; 
+
+            loadBaggageData();
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Error saat menyimpan data.");
+        });
+    }
+
+    function markAsReturned(id) {
+        if (confirm("Konfirmasi bahwa kode barang telah dicocokkan dan barang sukses diserahkan ke tamu?")) {
+            document.getElementById('loadingText').style.display = 'inline';
+            fetch(`${BASE_DB_URL}luggage/${id}/isReturned.json`, {
+                method: 'PUT',
+                body: JSON.stringify(true)
+            })
+            .then(() => loadBaggageData())
+            .catch(err => console.error(err));
+        }
+    }
+
+    function deleteRecord(id) {
+        if (confirm("Hapus log lama ini secara permanen dari riwayat database?")) {
+            document.getElementById('loadingText').style.display = 'inline';
+            fetch(`${BASE_DB_URL}luggage/${id}.json`, {
+                method: 'DELETE'
+            })
+            .then(() => loadBaggageData())
+            .catch(err => console.error(err));
+        }
+    }
+</script>
+</body>
+</html>
