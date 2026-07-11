@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pondok Senaru - Penitipan Barang Tamu (Rinjani Trekking)</title>
+    <title>Pondok Senaru - Guest Luggage Storage (Rinjani Trekking)</title>
     <style>
         :root {
             --primary-color: #003580;
@@ -15,7 +15,8 @@
             --success-color: #10b981;
             --warning-color: #f59e0b;
             --danger-color: #ef4444;
-            --whatsapp-color: #25d366;
+            --pdf-color: #2563eb;
+            --whatsapp-color: #128c7e;
         }
 
         * { 
@@ -34,7 +35,7 @@
             flex-direction: column;
         }
 
-        /* Header Tetap Di Atas */
+        /* Fixed Header */
         .app-header {
             background: var(--card-bg);
             padding: 15px;
@@ -58,7 +59,7 @@
             margin-top: 2px;
         }
 
-        /* Grid Terbagi Dua untuk Laptop */
+        /* Grid Container for Desktop */
         .main-container {
             display: grid;
             grid-template-columns: 450px 1fr;
@@ -67,7 +68,7 @@
             min-height: 0;
         }
 
-        /* Kolom Kiri: Form Input */
+        /* Left Column: Input Form */
         .left-column {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
@@ -79,7 +80,7 @@
             overflow-y: auto;
         }
 
-        /* Kolom Kanan: Daftar Barang Scrollable */
+        /* Right Column: Scrollable List */
         .right-column {
             display: flex;
             flex-direction: column;
@@ -143,7 +144,7 @@
             box-shadow: 0 4px 6px rgba(0, 53, 128, 0.15);
         }
 
-        /* Preview Foto Form */
+        /* Photo Preview */
         .photo-preview-container {
             margin-top: 8px;
             display: none;
@@ -157,7 +158,7 @@
             object-fit: cover;
         }
 
-        /* Notifikasi Kode Unik Besar */
+        /* Unique Label Code Notification Box */
         .code-display {
             background: #fffbeb;
             border: 2px dashed var(--warning-color);
@@ -176,14 +177,14 @@
             letter-spacing: 2px;
         }
 
-        /* Kontainer List dengan internal scroll */
+        /* Scrollable List Container */
         .baggage-scroll-area {
             flex: 1;
             overflow-y: auto;
             padding-right: 5px;
         }
 
-        /* Kartu Titipan Barang */
+        /* Baggage Card */
         .bag-card {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
@@ -203,7 +204,7 @@
             background: #f8fafc;
         }
 
-        /* Thumbnail Foto Barang di List */
+        /* Image Thumbnail */
         .bag-thumb-container {
             width: 80px;
             height: 80px;
@@ -256,7 +257,7 @@
             align-items: flex-end;
             justify-content: space-between;
             height: 100%;
-            gap: 8px;
+            gap: 4px;
         }
 
         .bag-code-badge {
@@ -267,6 +268,7 @@
             border-radius: 10px;
             font-size: 1.25rem;
             font-weight: 900;
+            margin-bottom: 4px;
         }
 
         .is-returned .bag-code-badge {
@@ -279,9 +281,9 @@
             background: #dcfce7;
             color: #15803d;
             border: 1px solid #bbf7d0;
-            padding: 8px 16px;
+            padding: 6px 14px;
             border-radius: 8px;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: bold;
             cursor: pointer;
             white-space: nowrap;
@@ -291,11 +293,17 @@
 
         .btn-action:hover { background: #bbf7d0; }
         
+        .btn-pdf {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+        .btn-pdf:hover { background: #bfdbfe; }
+
         .btn-wa {
             background: #e8fbed;
             color: #128c7e;
             border: 1px solid #c7f5d4;
-            margin-top: 2px;
         }
         .btn-wa:hover { background: #c7f5d4; }
 
@@ -308,7 +316,7 @@
 
         .loading-text { font-size: 0.85rem; color: var(--primary-color); }
 
-        /* Modal Popup Pop-up Image */
+        /* Modal Image Popup */
         .modal {
             display: none;
             position: fixed;
@@ -346,7 +354,7 @@
             .left-column { height: auto; overflow: visible; }
             .bag-card { grid-template-columns: 1fr; text-align: center; }
             .bag-thumb-container { margin: 0 auto; width: 120px; height: 120px; }
-            .bag-right-side { flex-direction: column; align-items: center; width: 100%; border-top: 1px dashed var(--border-color); padding-top: 10px; gap: 10px; }
+            .bag-right-side { flex-direction: column; align-items: center; width: 100%; border-top: 1px dashed var(--border-color); padding-top: 10px; gap: 6px; }
             .bag-code-badge { width: 100%; text-align: center; }
         }
 
@@ -360,64 +368,64 @@
 
 <div class="app-header">
     <h1>⛰️ Pondok Senaru Luggage System</h1>
-    <p>Sistem Pengodean & Manajemen Penitipan Barang Tamu Rinjani</p>
+    <p>Rinjani Trekking Storage - Guest Luggage Coding & Management</p>
 </div>
 
 <div class="main-container">
     
     <div class="left-column">
-        <div class="form-title">📝 Input Penitipan Baru</div>
+        <div class="form-title">📝 Input New Storage</div>
         
         <div class="code-display" id="codeDisplayBox">
             <div class="code-number" id="txtGeneratedCode">---</div>
             <div style="font-size: 0.8rem; font-weight: bold; color: #b45309; margin-top: 4px;">
-                ⚠️ Tulis kode ini di label & ikat ke kelompok barang!
+                ⚠️ Write this code on the label & tie it to the luggage group!
             </div>
         </div>
 
         <form id="baggageForm" onsubmit="saveBaggage(event)">
             <div class="form-group">
-                <label>Nama Tamu / Ketua Grup</label>
-                <input type="text" id="guestName" class="form-control" placeholder="Contoh: John Doe" required>
+                <label>Guest Name / Group Leader</label>
+                <input type="text" id="guestName" class="form-control" placeholder="e.g. John Doe" required>
             </div>
             
             <div class="form-row">
                 <div class="form-group">
-                    <label>No. Kamar Asal</label>
-                    <input type="text" id="roomNum" class="form-control" placeholder="Contoh: 03" required>
+                    <label>Origin Room No.</label>
+                    <input type="text" id="roomNum" class="form-control" placeholder="e.g. 03" required>
                 </div>
                 <div class="form-group">
-                    <label>Jumlah Barang (Koli)</label>
+                    <label>Total Items (Bags)</label>
                     <input type="number" id="bagQty" class="form-control" value="1" min="1" required>
                 </div>
             </div>
 
             <div class="form-group">
-                <label>Estimasi Kembali Tanggal</label>
+                <label>Estimated Return Date</label>
                 <input type="date" id="returnDate" class="form-control" required>
             </div>
 
             <div class="form-group">
-                <label>Foto Barang Kelompok</label>
+                <label>Group Luggage Photo</label>
                 <input type="file" id="bagPhoto" class="form-control" accept="image/*" capture="environment" onchange="previewImage(this)">
                 <div class="photo-preview-container" id="photoPreviewContainer">
-                    <img id="imgPreview" src="" alt="Preview Foto">
+                    <img id="imgPreview" src="" alt="Photo Preview">
                 </div>
             </div>
 
             <div class="form-group">
-                <label>Deskripsi Kelompok Barang (Ciri Fisik)</label>
-                <textarea id="bagDesc" class="form-control" rows="3" placeholder="Contoh: 2 Ransel Eiger hitam + 1 Kantong Plastik merah" required></textarea>
+                <label>Baggage Description (Physical Features)</label>
+                <textarea id="bagDesc" class="form-control" rows="3" placeholder="e.g. 2 Black Eiger backpacks + 1 Red plastic bag" required></textarea>
             </div>
 
-            <button type="submit" class="btn-submit">💾 Simpan & Ambil Kode Label</button>
+            <button type="submit" class="btn-submit">💾 Save & Generate Label Code</button>
         </form>
     </div>
 
     <div class="right-column">
         <div class="list-title-box">
-            <span>📦 Real-Time Kondisi Gudang Saat Ini</span>
-            <span id="loadingText" class="loading-text" style="display:none;">⏳ Sinkronisasi...</span>
+            <span>📦 Real-Time Storage Status</span>
+            <span id="loadingText" class="loading-text" style="display:none;">⏳ Syncing...</span>
         </div>
         
         <div class="baggage-scroll-area" id="baggageContainer">
@@ -436,9 +444,9 @@
     let currentBase64Image = ""; 
 
     window.onload = function() {
-        const besok = new Date();
-        besok.setDate(besok.getDate() + 1);
-        document.getElementById('returnDate').value = besok.toISOString().split('T')[0];
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('returnDate').value = tomorrow.toISOString().split('T')[0];
         loadBaggageData();
     };
 
@@ -480,12 +488,12 @@
     }
 
     function generateUniqueCode(counter) {
-        const skrg = new Date();
-        const yy = String(skrg.getFullYear()).slice(-2);
-        const mm = String(skrg.getMonth() + 1).padStart(2, '0');
-        const dd = String(skrg.getDate()).padStart(2, '0');
-        const nomorUrut = String(counter).padStart(2, '0');
-        return `PS-${yy}${mm}${dd}-${nomorUrut}`;
+        const now = new Date();
+        const yy = String(now.getFullYear()).slice(-2);
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const orderNum = String(counter).padStart(2, '0');
+        return `PS-${yy}${mm}${dd}-${orderNum}`;
     }
 
     function loadBaggageData() {
@@ -502,25 +510,124 @@
         });
     }
 
-    // FUNGSI BARU: Kirim Rincian via WhatsApp Web / App
-    function sendWhatsApp(guestName, code, roomNum, bagQty, returnDate, bagDesc) {
-        const nomorTamu = prompt("Masukkan nomor WhatsApp tamu (Gunakan kode negara, contoh: 628123456789 atau 447123456):", "628");
+    // FUNCTION 1: Direct WhatsApp App Injection (Anti-Blocker)
+    function triggerWhatsApp(guestName, code, roomNum, bagQty, returnDate, bagDesc) {
+        let nomorTamu = prompt("Enter guest's WhatsApp number (with Country Code, e.g. 628123456789 or 447123456):", "62");
         
-        if (nomorTamu === null || nomorTamu.trim() === "") return;
+        if (nomorTamu === null) return;
+        
+        nomorTamu = nomorTamu.replace(/[^0-9]/g, '');
+        
+        if (nomorTamu === "" || nomorTamu === "62") {
+            alert("Invalid WhatsApp number!");
+            return;
+        }
 
-        // Menyusun format pesan teks rapi (mendukung huruf tebal ala WhatsApp)
         const teksPesan = `*PONDOK SENARU LUGGAGE STORAGE* ⛰️%0A` +
                           `-------------------------------------------%0A` +
-                          `Halo Kak *${guestName}*, berikut adalah rincian tanda terima penyimpanan bagasi Anda sebelum pendakian:%0A%0A` +
-                          `📌 *KODE LABEL : ${code}*%0A` +
-                          `🚪 Kamar Asal : Room ${roomNum}%0A` +
-                          `📦 Jumlah Barang : ${bagQty} Koli/Ikat%0A` +
-                          `📅 Estimasi Kembali : ${returnDate}%0A` +
-                          `🎒 Ciri Fisik Barang : ${bagDesc}%0A%0A` +
-                          `⚠️ *PENTING:* Mohon simpan pesan ini. Tunjukkan kode *${code}* di atas kepada petugas resepsionis saat Anda mengambil barang kembali. Terima kasih dan semoga pendakian Rinjani Anda menyenangkan! 🙏✨`;
+                          `Hello *${guestName}*, here are the receipt details for your luggage storage before your Rinjani trekking:%0A%0A` +
+                          `📌 *LABEL CODE : ${code}*%0A` +
+                          `🚪 Origin Room : Room ${roomNum}%0A` +
+                          `📦 Total Items : ${bagQty} Unit(s)%0A` +
+                          `📅 Est. Return Date : ${returnDate}%0A` +
+                          `🎒 Physical Description : ${bagDesc}%0A%0A` +
+                          `⚠️ *IMPORTANT:* Please save this message. Show the unique code *${code}* above to the receptionist when you return to claim your luggage. Thank you and have a wonderful trekking! 🙏✨`;
 
-        const waUrl = `https://api.whatsapp.com/send?phone=${nomorTamu.replace(/[^0-9]/g, '')}&text=${teksPesan}`;
-        window.open(waUrl, '_blank');
+        // Menggunakan skema deep-linking agar langsung loncat ke aplikasi WhatsApp HP secara native
+        const nativeWaUrl = `whatsapp://send?phone=${nomorTamu}&text=${teksPesan}`;
+        const webWaUrl = `https://wa.me/${nomorTamu}?text=${teksPesan}`;
+
+        // Mencoba menembak skema aplikasi terlebih dahulu
+        window.location.href = nativeWaUrl;
+
+        // Backup plan: jika dalam 500ms aplikasi tidak terbuka, alihkan ke link web.me
+        setTimeout(() => {
+            if (document.hasFocus()) {
+                window.open(webWaUrl, '_blank');
+            }
+        }, 500);
+    }
+
+    // FUNCTION 2: Print Receipt (PDF) - English Version
+    function printPDF(guestName, code, roomNum, bagQty, returnDate, bagDesc, photoSrc) {
+        const printWindow = window.open('', '_blank');
+        
+        let imgHtml = '';
+        if (photoSrc && photoSrc !== 'null' && photoSrc !== '') {
+            imgHtml = `<div class="photo-box"><p><b>Luggage Documentation Photo:</b></p><img src="${photoSrc}" /></div>`;
+        }
+
+        printWindow.document.write(`
+            <html>
+            <head>
+                <title>Luggage Claim Receipt - ${code}</title>
+                <style>
+                    body { font-family: 'Courier New', Courier, monospace; padding: 20px; color: #000; line-height: 1.4; max-width: 500px; margin: 0 auto;}
+                    .header { text-align: center; border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 15px; }
+                    .header h2 { margin: 0; font-size: 1.4rem; }
+                    .header p { margin: 3px 0 0 0; font-size: 0.85rem; }
+                    .code-title { text-align: center; font-size: 1.8rem; font-weight: bold; background: #eee; padding: 10px; border: 1px solid #000; margin: 15px 0; letter-spacing: 1px; }
+                    .info-table { width: 100%; margin-bottom: 15px; }
+                    .info-table td { padding: 5px 0; vertical-align: top; font-size: 0.95rem; }
+                    .info-table td.label { width: 40%; font-weight: bold; }
+                    .footer-note { border-top: 2px dashed #000; padding-top: 10px; margin-top: 25px; font-size: 0.8rem; text-align: justify; }
+                    .photo-box { margin-top: 15px; text-align: center; }
+                    .photo-box img { max-width: 100%; max-height: 200px; border: 1px solid #000; border-radius: 5px; margin-top: 5px; }
+                    @media print {
+                        body { padding: 0; max-width: 100%; }
+                        button { display: none; }
+                    }
+                    .btn-print-now { background: #000; color: #fff; border: none; padding: 10px 20px; width: 100%; font-size: 1rem; font-weight: bold; cursor: pointer; margin-bottom: 15px; }
+                </style>
+            </head>
+            <body>
+                <button class="btn-print-now" onclick="window.print()">Save as PDF / Print Now</button>
+                <div class="header">
+                    <h2>PONDOK SENARU LUGGAGE</h2>
+                    <p>Senaru, Lombok - Rinjani Trekking Storage</p>
+                </div>
+                
+                <p style="text-align: center; font-weight: bold; margin: 0;">LUGGAGE CLAIM RECEIPT</p>
+                <div class="code-title">${code}</div>
+                
+                <table class="info-table">
+                    <tr>
+                        <td class="label">Guest Name</td>
+                        <td>: ${guestName}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Origin Room</td>
+                        <td>: Room ${roomNum}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Total Bags</td>
+                        <td>: ${bagQty} Unit(s)</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Estimated Return</td>
+                        <td>: ${returnDate}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Description</td>
+                        <td>: ${bagDesc}</td>
+                    </tr>
+                </table>
+
+                ${imgHtml}
+
+                <div class="footer-note">
+                    <b>IMPORTANT NOTICE:</b> Please keep this receipt safe (printed or digital PDF). Show this unique code <b>${code}</b> to the Pondok Senaru Receptionist after you come down from the trekking to claim your belongings back.
+                </div>
+                
+                <script>
+                    window.addEventListener('DOMContentLoaded', () => {
+                        setTimeout(() => { window.print(); }, 500);
+                    });
+                <\/script>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
     }
 
     function renderBaggageList(data) {
@@ -535,33 +642,35 @@
         listBarang.sort((a, b) => a.isReturned - b.isReturned || b.timestamp - a.timestamp);
 
         if (listBarang.length === 0) {
-            container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:40px; font-style:italic;">Gudang kosong. Belum ada barang titipan terdaftar.</div>';
+            container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:40px; font-style:italic;">Storage is empty. No registered items found.</div>';
             return;
         }
 
         listBarang.forEach(item => {
             const classReturned = item.isReturned ? 'is-returned' : '';
-            const statusLabel = item.isReturned ? '<span class="status-badge status-returned">Sudah Diambil ✓</span>' : '<span class="status-badge status-stored">Di Gudang 📦</span>';
+            const statusLabel = item.isReturned ? '<span class="status-badge status-returned">Claimed ✓</span>' : '<span class="status-badge status-stored">In Storage 📦</span>';
             
             let actionButton = '';
+            let pdfButton = '';
             let waButton = '';
 
-            // Tombol WA dibersihkan karakter kutipnya agar tidak merusak HTML parameter
             const safeName = item.guestName.replace(/['"]/g, '');
             const safeDesc = item.bagDesc.replace(/['"]/g, '');
+            const safePhoto = item.photo ? item.photo : '';
 
             if (!item.isReturned) {
-                actionButton = `<button class="btn-action" onclick="markAsReturned('${item.id}')">🔄 Konfirmasi Serah Terima</button>`;
-                waButton = `<button class="btn-action btn-wa" onclick="sendWhatsApp('${safeName}', '${item.code}', '${item.roomNum}', '${item.bagQty}', '${item.returnDate}', '${safeDesc}')">💬 Kirim ke WhatsApp</button>`;
+                actionButton = `<button class="btn-action" onclick="markAsReturned('${item.id}')">🔄 Confirm Handover</button>`;
+                pdfButton = `<button class="btn-action btn-pdf" onclick="printPDF('${safeName}', '${item.code}', '${item.roomNum}', '${item.bagQty}', '${item.returnDate}', '${safeDesc}', '${safePhoto}')">📄 Print Receipt (PDF)</button>`;
+                waButton = `<button class="btn-action btn-wa" onclick="triggerWhatsApp('${safeName}', '${item.code}', '${item.roomNum}', '${item.bagQty}', '${item.returnDate}', '${safeDesc}')">💬 Send via WhatsApp</button>`;
             } else {
-                actionButton = `<button class="btn-action btn-delete" onclick="deleteRecord('${item.id}')">🗑️ Hapus Log</button>`;
+                actionButton = `<button class="btn-action btn-delete" onclick="deleteRecord('${item.id}')">🗑️ Delete Log</button>`;
             }
 
             let photoHtml = `<div class="bag-thumb-container"><span>📷</span></div>`;
             if (item.photo) {
                 photoHtml = `
-                    <div class="bag-thumb-container" onclick="viewLargeImage('${item.photo}')" title="Klik untuk perbesar">
-                        <img src="${item.photo}" alt="Foto Barang">
+                    <div class="bag-thumb-container" onclick="viewLargeImage('${item.photo}')" title="Click to enlarge">
+                        <img src="${item.photo}" alt="Luggage Photo">
                     </div>
                 `;
             }
@@ -573,14 +682,15 @@
                         ${statusLabel}
                         <h3>👤 ${item.guestName}</h3>
                         <div class="bag-details">
-                            Kamar Asal: <strong>Kamar ${item.roomNum}</strong> | Total: <strong>${item.bagQty} Koli/Ikat</strong><br>
-                            Estimasi Kembali: <strong>${item.returnDate}</strong><br>
-                            Fisik: <span style="color:var(--text-main); font-weight:600;">${item.bagDesc}</span>
+                            Origin Room: <strong>Room ${item.roomNum}</strong> | Total: <strong>${item.bagQty} Bag(s)</strong><br>
+                            Estimated Return: <strong>${item.returnDate}</strong><br>
+                            Features: <span style="color:var(--text-main); font-weight:600;">${item.bagDesc}</span>
                         </div>
                     </div>
                     <div class="bag-right-side">
                         <div class="bag-code-badge">${item.code}</div>
                         ${actionButton}
+                        ${pdfButton}
                         ${waButton}
                     </div>
                 </div>
@@ -638,12 +748,12 @@
         })
         .catch(err => {
             console.error(err);
-            alert("Error saat menyimpan data.");
+            alert("Error saving data.");
         });
     }
 
     function markAsReturned(id) {
-        if (confirm("Konfirmasi bahwa kode barang telah dicocokkan dan barang sukses diserahkan ke tamu?")) {
+        if (confirm("Confirm that the luggage code matches and the items have been successfully returned to the guest?")) {
             document.getElementById('loadingText').style.display = 'inline';
             fetch(`${BASE_DB_URL}luggage/${id}/isReturned.json`, {
                 method: 'PUT',
@@ -655,7 +765,7 @@
     }
 
     function deleteRecord(id) {
-        if (confirm("Hapus log lama ini secara permanen dari riwayat database?")) {
+        if (confirm("Permanently delete this old log from the database history?")) {
             document.getElementById('loadingText').style.display = 'inline';
             fetch(`${BASE_DB_URL}luggage/${id}.json`, {
                 method: 'DELETE'
